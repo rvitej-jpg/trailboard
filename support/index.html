@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support · Trailboard</title>
+<meta name="description" content="Get help with Trailboard.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header><a class="brand" href="../"><img src="../icon.svg" alt="">Trailboard</a><nav><a href="../privacy/">Privacy</a><a href="../support/" aria-current="page">Support</a></nav></header>
+<main>
+<h1>Support</h1>
+<p class="lede">Ask a question, report a problem or request your data be deleted. We read every message.</p>
+
+<form id="f">
+<label>What’s it about?
+<select name="topic"><option value="question">A question</option><option value="problem">Something isn’t working</option><option value="data">My data</option><option value="idea">An idea</option></select></label>
+<label>Your message
+<textarea name="message" required minlength="5" maxlength="4000" placeholder="What happened, and what you expected"></textarea></label>
+<label><span>Email for our reply <span class="muted">(optional)</span></span>
+<input name="reply_to" type="email" maxlength="200" autocomplete="email"></label>
+<label><span>Name <span class="muted">(optional)</span></span>
+<input name="name" maxlength="100" autocomplete="name"></label>
+<button type="submit">Send</button>
+<div id="status" role="status" aria-live="polite"></div>
+</form>
+<p class="muted">We only use what you send here to answer you. See the <a href="../privacy/">privacy policy</a>.</p>
+
+<h2>Common questions</h2>
+<h3>How do I share a trip with friends?</h3>
+<p>Open the trip, tap ⋯ then <strong>Share with travellers</strong>. Send them the 8-character code. They tap + on the home screen, then <strong>Join a shared trip</strong>, enter the code and choose which traveller they are.</p>
+<h3>Do I need an account?</h3>
+<p>No. Trailboard signs in anonymously in the background, only so shared trips work.</p>
+<h3>Why didn’t my photos go on the right day?</h3>
+<p>Trailboard uses the date and location saved in each photo. Screenshots and photos from some apps don’t have them, so they appear under “No date on the photo”. Open the photo and link it to a stop yourself.</p>
+<h3>I’m not getting reminders.</h3>
+<p>Turn on <strong>Trip reminders</strong> in Trailboard’s Settings, and allow notifications for Trailboard in the iPhone Settings app. Sample trips don’t send reminders.</p>
+<h3>How do I delete my data?</h3>
+<p>Settings › <strong>Delete my shared-trip data</strong> removes everything on our server. Everything else lives only on your iPhone and goes when you delete the app.</p>
+
+<script>
+const f=document.getElementById('f'),s=document.getElementById('status');
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const b=f.querySelector('button'),d=Object.fromEntries(new FormData(f));
+  for(const k of ['name','reply_to'])if(!d[k])delete d[k];
+  b.disabled=true;s.className='';s.textContent='Sending…';
+  try{
+    const r=await fetch('https://btukvubmukgklldibmru.supabase.co/rest/v1/support_messages',{method:'POST',
+      headers:{'apikey':'sb_publishable_zRwuKzK81gx3hNdkL1Cmtw_TA-BGaEL','Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify(d)});
+    if(!r.ok)throw new Error(r.status);
+    f.reset();s.className='note ok';s.textContent=d.reply_to?'Thanks, it’s sent. We’ll reply to '+d.reply_to+'.':'Thanks, it’s sent.';
+  }catch(err){s.className='note err';s.textContent='That didn’t send. Check your connection and try again.';}
+  finally{b.disabled=false}
+});
+</script>
+</main>
+<footer>Trailboard · Trip planner for iPhone · <a href="../privacy/">Privacy policy</a> · <a href="../support/">Support</a></footer>
+</body>
+</html>
